@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CRUD Buku - LocalStorage</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    form { margin-bottom: 20px; }
+    input, textarea { display: block; margin: 5px 0; width: 300px; }
+    button { margin: 5px 0; }
+    .book { border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <h1>Manajemen Buku</h1>
+
+  <form id="bookForm">
+    <input type="hidden" id="bookId">
+    <input type="text" id="judul" placeholder="Judul Buku" required>
+    <input type="text" id="penulis" placeholder="Penulis" required>
+    <input type="number" id="tahun" placeholder="Tahun" required>
+    <input type="text" id="cover" placeholder="Link Cover">
+    <textarea id="sinopsis" placeholder="Sinopsis Buku"></textarea>
+    <button type="submit">Simpan</button>
+  </form>
+
+  <h2>Daftar Buku</h2>
+  <div id="bookList"></div>
+
+  <script src="js/app.js"></script>
+  <script>
+    const bookForm = document.getElementById("bookForm");
+    const bookList = document.getElementById("bookList");
+    const bookIdInput = document.getElementById("bookId");
+
+    function renderBooks() {
+      const books = getBooks();
+      bookList.innerHTML = "";
+      books.forEach(book => {
+        const div = document.createElement("div");
+        div.className = "book";
+        div.innerHTML = `
+          <h3>${book.judul} (${book.tahun})</h3>
+          <p><b>Penulis:</b> ${book.penulis}</p>
+          <p><b>Sinopsis:</b> ${book.sinopsis}</p>
+          <img src="${book.cover}" alt="cover" width="100"><br>
+          <button onclick="editHandler(${book.id})">Edit</button>
+          <button onclick="deleteHandler(${book.id})">Hapus</button>
+        `;
+        bookList.appendChild(div);
+      });
+    }
+
+    // Submit form
+    bookForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = bookIdInput.value;
+      const judul = document.getElementById("judul").value;
+      const penulis = document.getElementById("penulis").value;
+      const tahun = document.getElementById("tahun").value;
+      const cover = document.getElementById("cover").value;
+      const sinopsis = document.getElementById("sinopsis").value;
+
+      if (id) {
+        editBook(Number(id), { judul, penulis, tahun, cover, sinopsis });
+      } else {
+        addBook(judul, penulis, tahun, cover, sinopsis);
+      }
+
+      bookForm.reset();
+      bookIdInput.value = "";
+      renderBooks();
+    });
+
+    // Edit handler
+    function editHandler(id) {
+      const book = getBookById(id);
+      if (!book) return;
+      bookIdInput.value = book.id;
+      document.getElementById("judul").value = book.judul;
+      document.getElementById("penulis").value = book.penulis;
+      document.getElementById("tahun").value = book.tahun;
+      document.getElementById("cover").value = book.cover;
+      document.getElementById("sinopsis").value = book.sinopsis;
+    }
+
+    // Delete handler
+    function deleteHandler(id) {
+      deleteBook(id);
+      renderBooks();
+    }
+
+    // Initial render
+    renderBooks();
+  </script>
+</body>
+</html>
